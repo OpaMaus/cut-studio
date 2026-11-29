@@ -10,11 +10,11 @@ on:
       source_asset:
         description: Verified source ZIP asset in release v0.0.13
         required: true
-        default: CUT-STUDIO-macOS-Buildkit-0.0.13.zip
+        default: CUT-STUDIO-macOS-Source.zip
       source_sha256:
         description: Expected SHA256 of the source ZIP
         required: true
-        default: 63a46d046f26a792cda23e34d4d670d7d831a6a15ba7ac2bdfb11f6da425de49
+        default: 65f4bd4321c350bc430af20b3f93700d08f30b4430bdf03e401257c91cf86947
 permissions:
   contents: read
 concurrency:
@@ -29,8 +29,8 @@ jobs:
       NODE_OPTIONS: --max-old-space-size=4096
       CUT_STUDIO_DESKTOP: '1'
       CUT_STUDIO_QA_SCOPE: 'local-editing'
-      SOURCE_ASSET: ${{ inputs.source_asset || 'CUT-STUDIO-macOS-Buildkit-0.0.13.zip' }}
-      SOURCE_SHA256: ${{ inputs.source_sha256 || '63a46d046f26a792cda23e34d4d670d7d831a6a15ba7ac2bdfb11f6da425de49' }}
+      SOURCE_ASSET: ${{ inputs.source_asset || 'CUT-STUDIO-macOS-Source.zip' }}
+      SOURCE_SHA256: ${{ inputs.source_sha256 || '65f4bd4321c350bc430af20b3f93700d08f30b4430bdf03e401257c91cf86947' }}
     steps:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -49,7 +49,7 @@ jobs:
           test "$(uname -m)" = arm64
           [[ "$SOURCE_ASSET" =~ ^CUT-STUDIO-macOS-(Buildkit-[A-Za-z0-9._-]+|Source)\.zip$ ]]
           [[ "$SOURCE_SHA256" =~ ^[0-9a-f]{64}$ ]]
-          curl --fail --location --retry 3 --output source.zip "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.0.13/$SOURCE_ASSET"
+          curl --fail --location --retry 3 --output source.zip "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.0.0/$SOURCE_ASSET"
           printf '%s  source.zip\n' "$SOURCE_SHA256" | shasum -a 256 --check
           python3 - <<'PY'
           import hashlib,json,pathlib,shutil,stat,zipfile,sys

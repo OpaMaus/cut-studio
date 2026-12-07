@@ -14,7 +14,7 @@ on:
       source_sha256:
         description: Expected SHA256 of the source ZIP
         required: true
-        default: 7337432a87e4743f6f01b73181e226b3326129c20544d6cc6f510f7435c8154b
+        default: b0aadd1f30cf3962f827c3ca041d765b8686247c88474d1869d7a17ff4aab636
 permissions:
   contents: read
 concurrency:
@@ -30,7 +30,7 @@ jobs:
       CUT_STUDIO_DESKTOP: '1'
       CUT_STUDIO_QA_SCOPE: 'local-editing'
       SOURCE_ASSET: ${{ inputs.source_asset || 'CUT-STUDIO-macOS-Source.zip' }}
-      SOURCE_SHA256: ${{ inputs.source_sha256 || '7337432a87e4743f6f01b73181e226b3326129c20544d6cc6f510f7435c8154b' }}
+      SOURCE_SHA256: ${{ inputs.source_sha256 || 'b0aadd1f30cf3962f827c3ca041d765b8686247c88474d1869d7a17ff4aab636' }}
     steps:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:

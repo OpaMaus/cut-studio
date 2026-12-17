@@ -127,13 +127,14 @@ jobs:
           cp source/build-arm64-*/build-result.json deliverables/
           cp source/macos-editor-test-result.json deliverables/
           cp source/audio-freeze-test-result.json deliverables/
+          cp source/audio-capture-export-result.json deliverables/
           node -e "require('fs').writeFileSync('deliverables/input-source.json',JSON.stringify({sourceSha256:process.env.SOURCE_SHA256,sourceAssetId:process.env.SOURCE_ASSET_ID}))"
           cd deliverables
           shasum -a 256 CUT-STUDIO-macOS-arm64.dmg CUT-STUDIO-macOS-Source.zip > SHA256SUMS.txt
       - name: Upload verified macOS build
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: CUT-STUDIO-macOS-arm64-0.0.44
+          name: CUT-STUDIO-macOS-arm64-0.0.45
           path: deliverables/
           if-no-files-found: error
           retention-days: 14
@@ -148,5 +149,7 @@ jobs:
             source/macos-source-test-result.json
             source/macos-editor-test-result.json
             source/qa-diagnostics
+            source/audio-qa-results
+            source/audio-capture-export-result.json
           if-no-files-found: warn
           retention-days: 7

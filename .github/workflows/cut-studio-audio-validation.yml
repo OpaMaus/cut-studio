@@ -1,0 +1,52 @@
+name: CUT STUDIO native audio acceptance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Fetch and verify published Mac installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DMG_ID: '893454451'
+          DMG_SHA256: 'd612da2e598d3ece49e60bcf1ee94adc4ecdb0a3a55ce1f9b15ffa271b75dfe2'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          node - <<'JS'
+          const fs=require('fs'),{pipeline}=require('stream/promises');
+          (async()=>{let r=await fetch('https://api.github.com/repos/'+process.env.GITHUB_REPOSITORY+'/releases/assets/'+process.env.DMG_ID,{redirect:'manual',headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/octet-stream'}});if([301,302,303,307,308].includes(r.status))r=await fetch(r.headers.get('location'));if(!r.ok||!r.body)throw Error('Installer download failed');await pipeline(r.body,fs.createWriteStream('installer.dmg'));})().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
+          printf '%s  installer.dmg\n' "$DMG_SHA256" | shasum -a 256 --check
+          mkdir volume
+          hdiutil attach -readonly -nobrowse -mountpoint "$PWD/volume" installer.dmg
+          ditto "volume/CUT STUDIO.app" "CUT STUDIO.app"
+          hdiutil detach "$PWD/volume"
+          codesign --verify --deep --strict "CUT STUDIO.app"
+      - name: Install test driver and run actual application
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --ignore-scripts --no-audit --no-fund --save-exact playwright@1.65.0
+          curl --fail --location --silent --show-error "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/qa/fixtures/freeze-source.mp4" --output freeze-source.mp4
+          curl --fail --location --silent --show-error "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/qa/audio-native.cjs" --output audio-native.cjs
+          node audio-native.cjs "$PWD/CUT STUDIO.app/Contents/MacOS/CUT STUDIO" 2>&1 | tee audio-test.log
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: CUT-STUDIO-native-audio-0.0.44
+          path: |
+            audio-test.log
+            audio-qa-results/
+          if-no-files-found: warn
+          retention-days: 7
